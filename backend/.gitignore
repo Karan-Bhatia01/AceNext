@@ -1,0 +1,6 @@
+ace_venv
+__pycache__
+.env
+
+backend/.env
+backend/logs/

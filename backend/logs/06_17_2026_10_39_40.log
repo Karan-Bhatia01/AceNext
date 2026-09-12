@@ -1,0 +1,11 @@
+[2026-06-17 10:39:47,905] 28 acenext - INFO - --> GET /session/all
+[2026-06-17 10:39:47,933] 53 acenext.session - INFO - DB FIND sessions -> user_id=6a2fa817d7abf66a9b517302 count=2
+[2026-06-17 10:39:47,933] 72 acenext.session - INFO - Session stats computed for user=6a2fa817d7abf66a9b517302: total=2, avg_match_score=0.0, avg_overall_score=0.0, fraud_flagged=0
+[2026-06-17 10:39:47,934] 40 acenext - INFO - <-- GET /session/all 200 (28.8ms)
+[2026-06-17 10:39:47,937] 28 acenext - INFO - --> GET /session/all
+[2026-06-17 10:39:47,939] 53 acenext.session - INFO - DB FIND sessions -> user_id=6a2fa817d7abf66a9b517302 count=2
+[2026-06-17 10:39:47,940] 72 acenext.session - INFO - Session stats computed for user=6a2fa817d7abf66a9b517302: total=2, avg_match_score=0.0, avg_overall_score=0.0, fraud_flagged=0
+[2026-06-17 10:39:47,940] 40 acenext - INFO - <-- GET /session/all 200 (3.5ms)
+[2026-06-17 10:39:50,641] 28 acenext - INFO - --> POST /interview/generate-questions
+[2026-06-17 10:39:51,419] 1025 httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+[2026-06-17 10:39:51,432] 40 acenext - INFO - <-- POST /interview/generate-questions 200 (791.6ms)

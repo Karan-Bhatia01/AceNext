@@ -1,0 +1,97 @@
+[2026-06-17 15:10:41,584] 149 tensorflow - WARNING - From C:\Users\bhati\Desktop\AceNext\AI_Interview_platform\backend\ace_venv\Lib\site-packages\tf_keras\src\losses.py:2976: The name tf.losses.sparse_softmax_cross_entropy is deprecated. Please use tf.compat.v1.losses.sparse_softmax_cross_entropy instead.
+
+[2026-06-17 15:11:04,511] 32 acenext - INFO - --> OPTIONS /auth/login
+[2026-06-17 15:11:04,511] 44 acenext - INFO - <-- OPTIONS /auth/login 200 (0.5ms)
+[2026-06-17 15:11:04,513] 32 acenext - INFO - --> POST /auth/login
+[2026-06-17 15:11:04,525] 43 acenext.auth - INFO - Login attempt: bhatia@gmail.com
+[2026-06-17 15:11:04,843] 51 acenext.auth - INFO - Login success: bhatia@gmail.com (id=6a322e626ed764f55038314d)
+[2026-06-17 15:11:04,843] 44 acenext - INFO - <-- POST /auth/login 200 (329.0ms)
+[2026-06-17 15:11:04,890] 32 acenext - INFO - --> OPTIONS /session/all
+[2026-06-17 15:11:04,890] 32 acenext - INFO - --> OPTIONS /session/all
+[2026-06-17 15:11:04,891] 44 acenext - INFO - <-- OPTIONS /session/all 200 (1.0ms)
+[2026-06-17 15:11:04,891] 44 acenext - INFO - <-- OPTIONS /session/all 200 (1.1ms)
+[2026-06-17 15:11:04,893] 32 acenext - INFO - --> GET /session/all
+[2026-06-17 15:11:04,917] 54 acenext.session - INFO - DB FIND sessions -> user_id=6a322e626ed764f55038314d count=1
+[2026-06-17 15:11:04,917] 73 acenext.session - INFO - Session stats computed for user=6a322e626ed764f55038314d: total=1, avg_match_score=0.0, avg_overall_score=0.0, fraud_flagged=0
+[2026-06-17 15:11:04,917] 44 acenext - INFO - <-- GET /session/all 200 (24.9ms)
+[2026-06-17 15:11:04,919] 32 acenext - INFO - --> GET /session/all
+[2026-06-17 15:11:04,921] 54 acenext.session - INFO - DB FIND sessions -> user_id=6a322e626ed764f55038314d count=1
+[2026-06-17 15:11:04,921] 73 acenext.session - INFO - Session stats computed for user=6a322e626ed764f55038314d: total=1, avg_match_score=0.0, avg_overall_score=0.0, fraud_flagged=0
+[2026-06-17 15:11:04,922] 44 acenext - INFO - <-- GET /session/all 200 (2.7ms)
+[2026-06-17 15:11:11,479] 32 acenext - INFO - --> GET /session/all
+[2026-06-17 15:11:11,481] 54 acenext.session - INFO - DB FIND sessions -> user_id=6a322e626ed764f55038314d count=1
+[2026-06-17 15:11:11,481] 73 acenext.session - INFO - Session stats computed for user=6a322e626ed764f55038314d: total=1, avg_match_score=0.0, avg_overall_score=0.0, fraud_flagged=0
+[2026-06-17 15:11:11,481] 44 acenext - INFO - <-- GET /session/all 200 (2.3ms)
+[2026-06-17 15:11:11,483] 32 acenext - INFO - --> GET /session/all
+[2026-06-17 15:11:11,485] 54 acenext.session - INFO - DB FIND sessions -> user_id=6a322e626ed764f55038314d count=1
+[2026-06-17 15:11:11,485] 73 acenext.session - INFO - Session stats computed for user=6a322e626ed764f55038314d: total=1, avg_match_score=0.0, avg_overall_score=0.0, fraud_flagged=0
+[2026-06-17 15:11:11,485] 44 acenext - INFO - <-- GET /session/all 200 (2.2ms)
+[2026-06-17 15:11:12,440] 32 acenext - INFO - --> OPTIONS /interview/generate-questions
+[2026-06-17 15:11:12,441] 44 acenext - INFO - <-- OPTIONS /interview/generate-questions 200 (0.5ms)
+[2026-06-17 15:11:12,444] 32 acenext - INFO - --> POST /interview/generate-questions
+[2026-06-17 15:11:13,457] 1025 httpx - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+[2026-06-17 15:11:13,481] 44 acenext - INFO - <-- POST /interview/generate-questions 200 (1037.3ms)
+[2026-06-17 15:11:22,446] 32 acenext - INFO - --> OPTIONS /interview/analyze-frame
+[2026-06-17 15:11:22,446] 44 acenext - INFO - <-- OPTIONS /interview/analyze-frame 200 (0.6ms)
+[2026-06-17 15:11:22,450] 32 acenext - INFO - --> OPTIONS /interview/analyze-frame
+[2026-06-17 15:11:22,450] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:22,450] 44 acenext - INFO - <-- OPTIONS /interview/analyze-frame 200 (0.8ms)
+[2026-06-17 15:11:22,757] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:26,747] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:26,749] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:29,893] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.9561065), of type: <class 'numpy.float32'> (7443.4ms)
+[2026-06-17 15:11:29,986] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(19.169746), of type: <class 'numpy.float32'> (3238.3ms)
+[2026-06-17 15:11:30,073] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(19.169746), of type: <class 'numpy.float32'> (3324.0ms)
+[2026-06-17 15:11:30,750] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:30,750] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:30,843] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.0077093886), of type: <class 'numpy.float32'> (92.2ms)
+[2026-06-17 15:11:30,908] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.0077093886), of type: <class 'numpy.float32'> (156.5ms)
+[2026-06-17 15:11:32,243] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.9561065), of type: <class 'numpy.float32'> (9485.1ms)
+[2026-06-17 15:11:34,743] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:34,745] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:34,854] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.013817794), of type: <class 'numpy.float32'> (110.3ms)
+[2026-06-17 15:11:35,041] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.013817794), of type: <class 'numpy.float32'> (295.1ms)
+[2026-06-17 15:11:38,437] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:38,511] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.0095492145), of type: <class 'numpy.float32'> (74.8ms)
+[2026-06-17 15:11:38,764] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:38,857] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.0095492145), of type: <class 'numpy.float32'> (92.9ms)
+[2026-06-17 15:11:42,443] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:42,527] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.17181475), of type: <class 'numpy.float32'> (84.1ms)
+[2026-06-17 15:11:42,761] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:42,833] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(0.17181475), of type: <class 'numpy.float32'> (72.3ms)
+[2026-06-17 15:11:43,966] 32 acenext - INFO - --> OPTIONS /interview/transcribe
+[2026-06-17 15:11:43,966] 44 acenext - INFO - <-- OPTIONS /interview/transcribe 200 (0.4ms)
+[2026-06-17 15:11:43,968] 32 acenext - INFO - --> OPTIONS /interview/finalize-emotion
+[2026-06-17 15:11:43,968] 44 acenext - INFO - <-- OPTIONS /interview/finalize-emotion 200 (0.4ms)
+[2026-06-17 15:11:43,970] 32 acenext - INFO - --> POST /interview/transcribe
+[2026-06-17 15:11:43,976] 37 acenext.audio - INFO - Audio received: user=6a322e626ed764f55038314d session=6a322e866ed764f550383150 size=410214B
+[2026-06-17 15:11:44,269] 32 acenext - INFO - --> POST /interview/finalize-emotion
+[2026-06-17 15:11:44,293] 44 acenext - INFO - <-- POST /interview/finalize-emotion 200 (24.0ms)
+[2026-06-17 15:11:46,368] 1025 httpx - INFO - HTTP Request: POST https://api.assemblyai.com/v2/upload "HTTP/1.1 200 OK"
+[2026-06-17 15:11:46,450] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:46,497] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(81.55337), of type: <class 'numpy.float32'> (47.2ms)
+[2026-06-17 15:11:47,221] 1025 httpx - INFO - HTTP Request: POST https://api.assemblyai.com/v2/transcript "HTTP/1.1 200 OK"
+[2026-06-17 15:11:47,509] 1025 httpx - INFO - HTTP Request: GET https://api.assemblyai.com/v2/transcript/522c2542-1629-46ed-a139-c4b9f72144d5 "HTTP/1.1 200 OK"
+[2026-06-17 15:11:50,452] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:50,502] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(81.55337), of type: <class 'numpy.float32'> (49.6ms)
+[2026-06-17 15:11:52,566] 1025 httpx - INFO - HTTP Request: GET https://api.assemblyai.com/v2/transcript/522c2542-1629-46ed-a139-c4b9f72144d5 "HTTP/1.1 200 OK"
+[2026-06-17 15:11:52,567] 37 acenext - ERROR - !!! POST /interview/transcribe unhandled AttributeError: 'Transcript' object has no attribute 'auto_highlights_result' (8596.2ms)
+[2026-06-17 15:11:54,439] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:54,472] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(81.55337), of type: <class 'numpy.float32'> (32.2ms)
+[2026-06-17 15:11:58,758] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:11:58,807] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(81.55337), of type: <class 'numpy.float32'> (48.6ms)
+[2026-06-17 15:12:02,439] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:12:02,489] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(81.55337), of type: <class 'numpy.float32'> (49.3ms)
+[2026-06-17 15:12:04,311] 32 acenext - INFO - --> POST /interview/finalize-emotion
+[2026-06-17 15:12:04,313] 32 acenext - INFO - --> POST /interview/transcribe
+[2026-06-17 15:12:04,341] 44 acenext - INFO - <-- POST /interview/finalize-emotion 200 (30.8ms)
+[2026-06-17 15:12:04,344] 37 acenext.audio - INFO - Audio received: user=6a322e626ed764f55038314d session=6a322e866ed764f550383150 size=410214B
+[2026-06-17 15:12:06,440] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:12:06,473] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(81.55337), of type: <class 'numpy.float32'> (31.6ms)
+[2026-06-17 15:12:06,843] 1025 httpx - INFO - HTTP Request: POST https://api.assemblyai.com/v2/upload "HTTP/1.1 200 OK"
+[2026-06-17 15:12:07,274] 1025 httpx - INFO - HTTP Request: POST https://api.assemblyai.com/v2/transcript "HTTP/1.1 200 OK"
+[2026-06-17 15:12:07,697] 1025 httpx - INFO - HTTP Request: GET https://api.assemblyai.com/v2/transcript/c697f976-3167-47b6-9220-02d227b2dbc8 "HTTP/1.1 200 OK"
+[2026-06-17 15:12:10,441] 32 acenext - INFO - --> POST /interview/analyze-frame
+[2026-06-17 15:12:10,495] 37 acenext - ERROR - !!! POST /interview/analyze-frame unhandled InvalidDocument: Invalid document: cannot encode object: np.float32(81.55337), of type: <class 'numpy.float32'> (53.7ms)
+[2026-06-17 15:12:11,017] 1025 httpx - INFO - HTTP Request: GET https://api.assemblyai.com/v2/transcript/c697f976-3167-47b6-9220-02d227b2dbc8 "HTTP/1.1 200 OK"
+[2026-06-17 15:12:11,018] 37 acenext - ERROR - !!! POST /interview/transcribe unhandled AttributeError: 'Transcript' object has no attribute 'auto_highlights_result' (6705.6ms)
