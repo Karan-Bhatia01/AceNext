@@ -1,6 +1,6 @@
-ace_venv
-__pycache__
+__pycache__/
 .env
-
-backend/.env
-backend/logs/
+logs/
+temp_audio/
+.pytest_cache/
+.ruff_cache/

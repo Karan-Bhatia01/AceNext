@@ -1,39 +1,81 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colour tokens live in CSS variables so light and dark mode swap with one class on <html>. */
+@theme inline {
+  --font-sans: "Switzer", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cabinet Grotesk", "Switzer", ui-sans-serif, sans-serif;
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-soft: var(--soft);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #0a0a0a;
+  --muted: #666666;
+  --line: #eaeaea;
+  --panel: #fafafa;
+  --raised: #ffffff;
+  --accent: #0068d6;
+  --on-accent: #ffffff;
+  --soft: rgb(0 104 214 / 0.09);
+  --warn: #c2410c;
+  --danger: #d93036;
+  --grid: rgb(0 0 0 / 0.05);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #000000;
+  --fg: #ededed;
+  --muted: #a1a1a1;
+  --line: #262626;
+  --panel: #0a0a0a;
+  --raised: #111111;
+  --accent: #3291ff;
+  --on-accent: #000000;
+  --soft: rgb(50 145 255 / 0.16);
+  --warn: #f5a524;
+  --danger: #ff6166;
+  --grid: rgb(255 255 255 / 0.055);
 }
 
 body {
-  background: #0a0a0a;
-  color: #f0f0f0;
-  font-family: 'Space Grotesk', sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.mono {
-  font-family: 'JetBrains Mono', monospace;
+/* Headings use the display face; everything else uses Switzer. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }
 
-a {
-  text-decoration: none;
-  color: inherit;
+/* Graph-paper background, used behind hero areas. */
+.grid-paper {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
-button {
-  cursor: pointer;
-}
-
-::-webkit-scrollbar {
-  width: 4px;
-}
-
-::-webkit-scrollbar-track {
-  background: #0a0a0a;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #333;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
