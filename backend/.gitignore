@@ -1,6 +1,8 @@
 __pycache__/
+.venv/
 .env
 logs/
 temp_audio/
 .pytest_cache/
 .ruff_cache/
+Claude

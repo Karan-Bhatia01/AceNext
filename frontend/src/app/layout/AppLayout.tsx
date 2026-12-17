@@ -43,8 +43,8 @@ export default function AppLayout() {
   const context: AppContext = { profile, setProfile }
 
   return (
-    <div className="min-h-screen lg:flex">
-      <aside className="hidden w-72 shrink-0 border-r border-line bg-panel lg:sticky lg:top-0 lg:block lg:h-screen">
+    <div className="min-h-screen bg-panel lg:flex lg:gap-3 lg:p-3">
+      <aside className="hidden w-64 shrink-0 lg:sticky lg:top-3 lg:block lg:h-[calc(100vh-1.5rem)]">
         <SidePanel profile={profile} />
       </aside>
 
@@ -81,7 +81,7 @@ export default function AppLayout() {
         )}
       </AnimatePresence>
 
-      <main className="min-w-0 flex-1">
+      <main className="min-w-0 flex-1 bg-bg lg:rounded-[22px] lg:border lg:border-line">
         <Outlet context={context} />
       </main>
     </div>
