@@ -11,13 +11,16 @@ from app.core.config import get_settings
 from app.core.models import Interview, JobTarget, Profile, Resume, Turn
 from app.interviews.planner import (
     CLOSING,
+    QUESTIONS_FOR_LENGTH,
     SKIPPED,
     InterviewPlan,
+    PlannedQuestion,
     allowed_actions,
     decide_turn,
     opening_line,
     plan_interview,
 )
+from app.interviews.question_banks import pick_preset_questions
 from app.interviews.schemas import InterviewOut, InterviewSettings, SessionOut, TurnOut
 from app.jobs.schemas import JobRequirements
 from app.resumes.schemas import ResumeProfile
@@ -100,24 +103,39 @@ async def start_interview(session: AsyncSession, interview: Interview, user: Pro
     """Plan the questions and say the opening line. Starting twice does nothing the second time."""
     if interview.status != "ready":
         return
-    resume = await session.get(Resume, interview.resume_id) if interview.resume_id else None
-    job = await session.get(JobTarget, interview.job_id) if interview.job_id else None
-    if resume is None or job is None:
-        raise HTTPException(
-            status_code=409,
-            detail="The resume or job for this interview was deleted. Please set up a new one.",
-        )
-
     settings = InterviewSettings.model_validate(interview.settings)
-    requirements = JobRequirements.model_validate(job.requirements)
-    profile = ResumeProfile.model_validate(resume.profile)
-    plan = await plan_interview(profile, requirements, settings)
+    if settings.preset_company and settings.preset_role:
+        count = QUESTIONS_FOR_LENGTH[settings.duration_minutes]
+        try:
+            role_label, picked = pick_preset_questions(
+                settings.preset_company,
+                settings.preset_role,
+                count,
+                settings.kind,
+                settings.include_behavioural,
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=400, detail="Unknown company or role preset.") from exc
+        plan = InterviewPlan(questions=[PlannedQuestion(**q) for q in picked])
+        name = user.full_name
+    else:
+        resume = await session.get(Resume, interview.resume_id) if interview.resume_id else None
+        job = await session.get(JobTarget, interview.job_id) if interview.job_id else None
+        if resume is None or job is None:
+            raise HTTPException(
+                status_code=409,
+                detail="The resume or job for this interview was deleted. Please set up a new one.",
+            )
+        requirements = JobRequirements.model_validate(job.requirements)
+        profile = ResumeProfile.model_validate(resume.profile)
+        plan = await plan_interview(profile, requirements, settings)
+        role_label = requirements.title
+        name = user.full_name or profile.full_name  # account name, else the one on the resume
 
-    interview.plan = {**plan.model_dump(), "role": requirements.title}
+    interview.plan = {**plan.model_dump(), "role": role_label}
     interview.status = "live"
     interview.started_at = datetime.now(UTC)
-    name = user.full_name or profile.full_name  # account name, else the one on the resume
-    text = opening_line(name, settings, requirements.title, plan.questions[0].question)
+    text = opening_line(name, settings, role_label, plan.questions[0].question)
     add_turn(session, interview, [], "interviewer", "opening", 0, text)
     await session.commit()
 
@@ -137,8 +155,11 @@ async def answer_question(
 
     next_index = index + 1
     next_question = plan.questions[next_index].question if next_index < len(plan.questions) else None
+    remaining = seconds_left(interview)
 
-    if not answer.strip():
+    if remaining <= 0:
+        kind, text, reply_index = "closing", CLOSING, index
+    elif not answer.strip():
         if next_question:
             kind, text, reply_index = "question", f"{SKIPPED} {next_question}", next_index
         else:
@@ -152,7 +173,7 @@ async def answer_question(
             difficulty=interview.settings["difficulty"],
             question=plan.questions[index],
             exchange=exchange,
-            allowed=allowed_actions(follow_ups_used, clarifications_used),
+            allowed=allowed_actions(follow_ups_used, clarifications_used, remaining),
         )
         if decision.action in ("follow_up", "clarify"):
             kind, text, reply_index = decision.action, decision.reply, index

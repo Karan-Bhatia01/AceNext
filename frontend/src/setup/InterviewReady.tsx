@@ -54,8 +54,12 @@ export default function InterviewReady() {
         transition={{ duration: 0.6, ease: EASE }}
         className="grid-paper rounded-[30px] border border-line p-8 sm:p-10"
       >
-        <p className="text-sm text-muted">{job?.requirements.company ?? 'Interview for'}</p>
-        <h2 className="mt-1 text-[36px] leading-tight font-extrabold tracking-[-0.03em]">{job?.requirements.title ?? 'Your target role'}</h2>
+        <p className="text-sm text-muted">
+          {job?.requirements.company ?? (settings.preset_company ? settings.preset_company.toUpperCase() : 'Interview for')}
+        </p>
+        <h2 className="mt-1 text-[36px] leading-tight font-extrabold tracking-[-0.03em]">
+          {job?.requirements.title ?? settings.preset_role ?? 'Your target role'}
+        </h2>
         <dl className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-4">
           {details.map(({ label, value }) => (
             <div key={label}>

@@ -32,12 +32,17 @@ export type Coverage = { must_have: SkillCoverage; nice_to_have: SkillCoverage }
 
 export type Voice = { voice_id: string; name: string; description: string; preview_url: string }
 
+export type PresetCompany = { id: string; company: string; roles: string[] }
+
 export type InterviewSettings = {
   kind: 'technical' | 'behavioural' | 'mixed'
   duration_minutes: 3 | 5
   difficulty: 'warm-up' | 'standard' | 'tough'
   mode: 'voice' | 'text'
   voice_id: string | null
+  preset_company?: string | null
+  preset_role?: string | null
+  include_behavioural?: boolean
 }
 
 export type Interview = {

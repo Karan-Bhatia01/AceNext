@@ -11,16 +11,29 @@ class InterviewSettings(BaseModel):
     difficulty: Literal["warm-up", "standard", "tough"]
     mode: Literal["voice", "text"]
     voice_id: str | None = Field(default=None, max_length=64)
+    preset_company: str | None = Field(default=None, max_length=64)
+    preset_role: str | None = Field(default=None, max_length=120)
+    include_behavioural: bool = False
+
+
+class PresetCompanyOut(BaseModel):
+    id: str
+    company: str
+    roles: list[str]
 
 
 class InterviewIn(BaseModel):
-    resume_id: UUID
-    job_id: UUID
+    resume_id: UUID | None = None
+    job_id: UUID | None = None
     settings: InterviewSettings
     recording_consent: bool = False
 
     @model_validator(mode="after")
-    def voice_interviews_need_a_voice_and_consent(self) -> Self:
+    def validate_source_and_voice(self) -> Self:
+        has_preset = bool(self.settings.preset_company and self.settings.preset_role)
+        has_custom = self.resume_id is not None and self.job_id is not None
+        if not has_preset and not has_custom:
+            raise ValueError("Choose a company preset, or provide both a resume and a job.")
         if self.settings.mode == "voice":
             if not self.settings.voice_id:
                 raise ValueError("Pick an interviewer voice.")

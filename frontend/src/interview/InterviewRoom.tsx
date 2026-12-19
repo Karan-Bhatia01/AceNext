@@ -75,12 +75,14 @@ function TypedAnswer({
 export default function InterviewRoom() {
   const { interviewId = '' } = useParams()
   const room = useInterviewRoom(interviewId)
-  const [role, setRole] = useState('')
+  const [jobRole, setJobRole] = useState('')
   const jobId = room.session?.interview.job_id
 
   useEffect(() => {
-    if (jobId) api<Job>(`/jobs/${jobId}`).then((job) => setRole(job.requirements.title)).catch(() => setRole(''))
+    if (jobId) api<Job>(`/jobs/${jobId}`).then((job) => setJobRole(job.requirements.title)).catch(() => setJobRole(''))
   }, [jobId])
+
+  const role = jobRole || room.session?.interview.settings.preset_role || ''
 
   if (room.phase === 'loading') return <div className="min-h-screen" aria-busy="true" />
 

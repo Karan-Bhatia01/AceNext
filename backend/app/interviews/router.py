@@ -10,12 +10,14 @@ from app.interviews.history import (
     list_interview_summaries,
     remove_interview,
 )
+from app.interviews.question_banks import list_presets
 from app.interviews.schemas import (
     AnswerIn,
     AnswerOut,
     InterviewIn,
     InterviewOut,
     InterviewSummary,
+    PresetCompanyOut,
     SessionOut,
     TurnOut,
 )
@@ -38,6 +40,11 @@ async def create_interview(body: InterviewIn, user: CurrentUser, session: Sessio
 @router.get("", response_model=list[InterviewSummary])
 async def list_interviews(user: CurrentUser, session: SessionDep):
     return await list_interview_summaries(session, user.id)
+
+
+@router.get("/presets", response_model=list[PresetCompanyOut])
+async def get_presets(_user: CurrentUser):
+    return list_presets()
 
 
 @router.get("/{interview_id}", response_model=InterviewOut)

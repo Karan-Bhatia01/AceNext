@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.db import get_owned
 from app.core.models import Interview, JobTarget, Report, Resume
+from app.interviews.question_banks import QUESTION_BANKS
 from app.interviews.schemas import InterviewIn, InterviewSummary
 
 
@@ -27,16 +28,25 @@ async def check_daily_limit(session: AsyncSession, user_id: UUID) -> None:
 
 
 async def create_interview_record(session: AsyncSession, user_id: UUID, body: InterviewIn) -> Interview:
-    resume = await get_owned(session, Resume, body.resume_id, user_id)
-    await get_owned(session, JobTarget, body.job_id, user_id)
-    if not resume.confirmed:
-        raise HTTPException(status_code=400, detail="Confirm your resume details first.")
+    preset_company = body.settings.preset_company
+    preset_role = body.settings.preset_role
+    if preset_company and preset_role:
+        bank = QUESTION_BANKS.get(preset_company)
+        if bank is None or preset_role not in bank["roles"]:
+            raise HTTPException(status_code=400, detail="Unknown company or role preset.")
+    else:
+        if body.resume_id is None or body.job_id is None:
+            raise HTTPException(status_code=400, detail="Select a resume and job, or pick a preset.")
+        resume = await get_owned(session, Resume, body.resume_id, user_id)
+        await get_owned(session, JobTarget, body.job_id, user_id)
+        if not resume.confirmed:
+            raise HTTPException(status_code=400, detail="Confirm your resume details first.")
     await check_daily_limit(session, user_id)
 
     interview = Interview(
         user_id=user_id,
-        resume_id=body.resume_id,
-        job_id=body.job_id,
+        resume_id=None if (preset_company and preset_role) else body.resume_id,
+        job_id=None if (preset_company and preset_role) else body.job_id,
         settings=body.settings.model_dump(),
         consented_at=datetime.now(UTC) if body.recording_consent else None,
     )
@@ -66,6 +76,8 @@ async def list_interview_summaries(session: AsyncSession, user_id: UUID) -> list
     summaries = []
     for interview, requirements, report in (await session.execute(query)).all():
         requirements = requirements or {}
+        preset_id = interview.settings.get("preset_company")
+        preset_bank = QUESTION_BANKS.get(preset_id) if preset_id else None
         summaries.append(
             InterviewSummary(
                 id=interview.id,
@@ -73,8 +85,10 @@ async def list_interview_summaries(session: AsyncSession, user_id: UUID) -> list
                 created_at=interview.created_at,
                 settings=interview.settings,
                 # The job may have been deleted since; the plan keeps a copy of the role.
-                role=requirements.get("title") or (interview.plan or {}).get("role"),
-                company=requirements.get("company"),
+                role=requirements.get("title")
+                or (interview.plan or {}).get("role")
+                or interview.settings.get("preset_role"),
+                company=requirements.get("company") or (preset_bank["company"] if preset_bank else None),
                 overall=report.get("overall") if report else None,
                 scores=score_averages(report) if report else None,
             )
