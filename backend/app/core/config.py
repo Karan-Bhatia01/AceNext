@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     database_url: str
     migration_database_url: str
 
+    usage_usd_per_1000: dict[str, float] = {}
+    resend_api_key: str = ""
+    mail_from: str = ""
+    public_api_url: str = ""
+
     groq_api_key: str
     groq_model: str = "openai/gpt-oss-120b"  # accurate: reading resumes, planning questions
     groq_turn_model: str = "qwen/qwen3.8-27b"  # fast: choosing the next thing to say mid-interview

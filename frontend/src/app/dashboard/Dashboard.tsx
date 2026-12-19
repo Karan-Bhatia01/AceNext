@@ -1,6 +1,7 @@
 import { ArrowUpRight, Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import Community from '../../admin/Community'
 import { Segmented } from '../../components/Segmented'
 import type { InterviewSummary } from '../../lib/types'
 import { ScoreTrend } from './ScoreTrend'
@@ -163,6 +164,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-full flex-col px-5 py-6 sm:px-7">
+      <Community />
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-baseline gap-3">
           <h1 className="text-[22px] font-bold tracking-[-0.02em]">Practice Tracker</h1>
