@@ -61,6 +61,8 @@ export type InterviewSession = {
   interview: Interview
   turns: Turn[]
   seconds_left: number
+  elapsed_seconds: number
+  question_seconds_left: number
   voice: 'elevenlabs' | 'browser' | 'none'
 }
 

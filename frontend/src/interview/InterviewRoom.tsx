@@ -46,20 +46,28 @@ function SelfView({ stream }: { stream: MediaStream }) {
   )
 }
 
-function TypedAnswer({ onSend, disabled }: { onSend: (text: string) => void; disabled: boolean }) {
-  const [text, setText] = useState('')
+function TypedAnswer({
+  value,
+  onChange,
+  onSend,
+  disabled,
+}: {
+  value: string
+  onChange: (text: string) => void
+  onSend: (text: string) => void
+  disabled: boolean
+}) {
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault()
-        onSend(text.trim())
-        setText('')
+        onSend(value.trim())
       }}
     >
       <label htmlFor="typed-answer" className="sr-only">Type your answer</label>
-      <textarea id="typed-answer" rows={4} value={text} onChange={(e) => setText(e.target.value)} disabled={disabled} placeholder="Type your answer…" className={`${input} resize-none text-[16px] leading-relaxed`} />
-      <button type="submit" disabled={disabled || !text.trim()} className={`${primaryButton} self-end`}>Send answer</button>
+      <textarea id="typed-answer" rows={4} value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled} placeholder="Type your answer…" className={`${input} resize-none text-[16px] leading-relaxed`} />
+      <button type="submit" disabled={disabled || !value.trim()} className={`${primaryButton} self-end`}>Send answer</button>
     </form>
   )
 }
@@ -96,7 +104,7 @@ export default function InterviewRoom() {
         <ul className="mx-auto mt-10 flex max-w-sm flex-col gap-4 text-left text-[15px] text-muted">
           {settings.mode === 'voice' ? (
             <>
-              <li className="flex gap-3"><Mic size={18} className="mt-0.5 shrink-0 text-fg" />Answer out loud. When you pause, the interviewer replies, or press "I'm done".</li>
+              <li className="flex gap-3"><Mic size={18} className="mt-0.5 shrink-0 text-fg" />Answer out loud. You have 1 minute per question, or press "Next question" to move on early.</li>
               <li className="flex gap-3"><Headphones size={18} className="mt-0.5 shrink-0 text-fg" />Headphones help: your mic won't pick up the interviewer.</li>
             </>
           ) : (
@@ -142,7 +150,17 @@ export default function InterviewRoom() {
           ))}
         </div>
         <div className="flex items-center gap-4 text-sm">
-          <span className={`tabular-nums ${room.secondsLeft === 0 ? 'text-danger' : ''}`}>{clock(room.secondsLeft)}</span>
+          {room.phase === 'listening' && (
+            <span
+              aria-label="Time left for this question"
+              className={`tabular-nums font-medium ${room.questionSecondsLeft <= 10 ? 'text-danger' : 'text-accent'}`}
+            >
+              Q {clock(room.questionSecondsLeft)}
+            </span>
+          )}
+          <span aria-label="Elapsed interview time" className="tabular-nums text-muted">
+            {clock(room.elapsedSeconds)}
+          </span>
           <button type="button" onClick={room.end} className="rounded-full bg-danger px-4 py-2 font-medium text-white transition hover:brightness-110">End</button>
         </div>
       </header>
@@ -168,7 +186,7 @@ export default function InterviewRoom() {
 
         <section aria-label="Your answer" className="min-h-28">
           {room.typing ? (
-            <TypedAnswer onSend={room.submit} disabled={room.phase !== 'listening'} />
+            <TypedAnswer value={room.typedText} onChange={room.setTypedText} onSend={room.submit} disabled={room.phase !== 'listening'} />
           ) : (
             <p className="rounded-[22px] bg-panel px-6 py-5 text-[18px] leading-relaxed" aria-live="polite">
               {room.answer || <span className="text-muted">{room.phase === 'listening' ? 'Start speaking when you are ready…' : 'Your answer will appear here as you speak.'}</span>}
@@ -191,7 +209,7 @@ export default function InterviewRoom() {
               <button type="button" onClick={() => room.submit(room.failedAnswer ?? '')} className={primaryButton}>Try sending again</button>
             ) : (
               !room.typing && (
-                <button type="button" onClick={() => room.submit(room.answer)} disabled={!room.answer} className={primaryButton}>I'm done</button>
+                <button type="button" onClick={() => room.submit(room.answer)} disabled={!room.answer} className={primaryButton}>Next question</button>
               )
             )}
             {!room.typing && (

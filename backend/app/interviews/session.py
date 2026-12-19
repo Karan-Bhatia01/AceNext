@@ -24,6 +24,24 @@ from app.resumes.schemas import ResumeProfile
 from app.speech import service as speech
 
 SPEAKER_LABEL = {"interviewer": "Interviewer", "candidate": "Candidate"}
+QUESTION_DURATION_SECONDS = 60
+
+
+def elapsed_seconds(interview: Interview) -> int:
+    if interview.started_at is None:
+        return 0
+    end = interview.ended_at or datetime.now(UTC)
+    return max(0, round((end - interview.started_at).total_seconds()))
+
+
+def question_seconds_left(interview: Interview, turns: list[Turn]) -> int:
+    if interview.status != "live":
+        return QUESTION_DURATION_SECONDS
+    last_interviewer = next((t for t in reversed(turns) if t.speaker == "interviewer"), None)
+    if last_interviewer is None:
+        return QUESTION_DURATION_SECONDS
+    spent = (datetime.now(UTC) - last_interviewer.created_at).total_seconds()
+    return max(0, round(QUESTION_DURATION_SECONDS - spent))
 
 
 def seconds_left(interview: Interview) -> float:
@@ -45,10 +63,13 @@ async def load_turns(session: AsyncSession, interview: Interview) -> list[Turn]:
 
 
 async def build_session_view(session: AsyncSession, interview: Interview) -> SessionOut:
+    turns = await load_turns(session, interview)
     return SessionOut(
         interview=InterviewOut.model_validate(interview),
-        turns=[TurnOut.model_validate(t) for t in await load_turns(session, interview)],
+        turns=[TurnOut.model_validate(t) for t in turns],
         seconds_left=max(0, round(seconds_left(interview))),
+        elapsed_seconds=elapsed_seconds(interview),
+        question_seconds_left=question_seconds_left(interview, turns),
         voice=voice_for(interview),
     )
 
@@ -116,24 +137,22 @@ async def answer_question(
 
     next_index = index + 1
     next_question = plan.questions[next_index].question if next_index < len(plan.questions) else None
-    remaining = seconds_left(interview)
 
-    if remaining <= 0:
-        kind, text, reply_index = "closing", CLOSING, index
-    elif not answer.strip():
+    if not answer.strip():
         if next_question:
             kind, text, reply_index = "question", f"{SKIPPED} {next_question}", next_index
         else:
             kind, text, reply_index = "closing", CLOSING, index
     else:
         follow_ups_used = sum(1 for t in turns if t.kind == "follow_up" and t.question_index == index)
+        clarifications_used = sum(1 for t in turns if t.kind == "clarify" and t.question_index == index)
         exchange = [(SPEAKER_LABEL[t.speaker], t.text) for t in turns if t.question_index == index]
         decision = await decide_turn(
             role=interview.plan["role"],
             difficulty=interview.settings["difficulty"],
             question=plan.questions[index],
             exchange=exchange,
-            allowed=allowed_actions(follow_ups_used, remaining),
+            allowed=allowed_actions(follow_ups_used, clarifications_used),
         )
         if decision.action in ("follow_up", "clarify"):
             kind, text, reply_index = decision.action, decision.reply, index

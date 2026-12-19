@@ -54,6 +54,8 @@ class SessionOut(BaseModel):
     interview: InterviewOut
     turns: list[TurnOut]
     seconds_left: int
+    elapsed_seconds: int
+    question_seconds_left: int
     voice: Literal["elevenlabs", "browser", "none"]
 
 
