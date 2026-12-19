@@ -2,6 +2,7 @@
 
 import httpx
 
+from app.admin.monitor import record
 from app.core.config import get_settings
 from app.speech.schemas import VoiceOut
 
@@ -67,6 +68,7 @@ async def synthesize(text: str, voice_id: str) -> bytes:
     if response.status_code != 200:
         # Usually the free monthly credits ran out. The browser's voice takes over.
         raise SpeechServiceError("The interviewer's voice is unavailable right now.")
+    record("ElevenLabs", "characters", len(text))
     return response.content
 
 
@@ -80,4 +82,5 @@ async def create_transcription_token() -> str:
     )
     if response.status_code != 200:
         raise SpeechServiceError("Live transcription is unavailable right now.")
+    record("AssemblyAI", "sessions")
     return response.json()["token"]

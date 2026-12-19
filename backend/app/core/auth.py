@@ -3,8 +3,9 @@ from typing import Annotated
 from uuid import UUID
 
 import jwt
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.config import get_settings
@@ -28,6 +29,7 @@ def verify_token(token: str) -> dict:
 
 
 async def get_current_user(
+    request: Request,
     session: SessionDep,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> Profile:
@@ -41,12 +43,18 @@ async def get_current_user(
         raise HTTPException(status_code=401, detail="Invalid or expired session") from exc
 
     user_id = UUID(claims["sub"])
+    if getattr(request.app.state, "admin_ready", True) and await session.scalar(
+        text("SELECT suspended FROM acenext.accounts WHERE id=:id"), {"id": user_id}
+    ):
+        raise HTTPException(403, "Your account is suspended. Contact support.")
     profile = await session.get(Profile, user_id)
     if profile is None:
         # First request from this user: create their profile. "Do nothing" on conflict
         # covers two first requests arriving at the same time.
         await session.execute(
-            insert(Profile).values(id=user_id, email=claims.get("email", "")).on_conflict_do_nothing()
+            insert(Profile)
+            .values(id=user_id, email=claims.get("email", ""))
+            .on_conflict_do_nothing()
         )
         await session.commit()
         profile = await session.get(Profile, user_id)

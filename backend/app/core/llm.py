@@ -3,6 +3,7 @@ import json
 import groq
 from pydantic import BaseModel, ValidationError
 
+from app.admin.monitor import record
 from app.core.config import get_settings
 
 client = groq.AsyncGroq(api_key=get_settings().groq_api_key)
@@ -32,6 +33,8 @@ async def ask_for_json[T: BaseModel](system: str, user: str, schema: type[T], mo
         except groq.APIError as exc:
             raise LLMError("The AI service is unavailable right now.") from exc
 
+        if response.usage:
+            record("Groq / " + (model or get_settings().groq_model), "tokens", response.usage.total_tokens)
         reply = response.choices[0].message.content or ""
         try:
             return schema.model_validate_json(reply)

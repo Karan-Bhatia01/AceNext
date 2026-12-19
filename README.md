@@ -4,6 +4,10 @@ AI mock interviews built from your resume and the job you're applying for.
 
 The plan is in [docs/ACTION_PLAN.md](docs/ACTION_PLAN.md).
 
+## Administration
+
+See [Admin setup and verification](docs/ADMIN.md) for database migration, access grants, publication, analytics and the email worker. The admin console uses the existing sign-in at `/admin`.
+
 ## Backend (FastAPI)
 
 Requires **Python 3.12**. You can set up the environment with either **Conda** or standard **Python `venv`**.

@@ -6,6 +6,7 @@ import NotFound from './NotFound'
 
 // Everything except the landing page is loaded only when it's first opened.
 const AppLayout = lazy(() => import('./app/layout/AppLayout'))
+const Admin = lazy(() => import('./admin/Admin'))
 const Dashboard = lazy(() => import('./app/dashboard/Dashboard'))
 const History = lazy(() => import('./app/history/History'))
 const Library = lazy(() => import('./app/library/Library'))
@@ -51,6 +52,7 @@ export default function App() {
 
         <Route element={<RequireAuth />}>
           {/* Full screen, outside the app layout, so nothing distracts during the interview. */}
+          <Route path="/admin/*" element={<Admin />} />
           <Route path="/interview/:interviewId" element={<InterviewRoom />} />
           <Route path="/app" element={<AppLayout />}>
             <Route index element={<Dashboard />} />
