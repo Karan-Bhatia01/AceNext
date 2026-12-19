@@ -1,5 +1,6 @@
 """Running an interview: starting it, recording each turn, and deciding what comes next."""
 
+from collections import OrderedDict
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -28,6 +29,10 @@ from app.speech import service as speech
 
 SPEAKER_LABEL = {"interviewer": "Interviewer", "candidate": "Candidate"}
 QUESTION_DURATION_SECONDS = 60
+
+# Recent interviewer audio, so a replay or page refresh doesn't pay ElevenLabs (or the budget) twice.
+AUDIO_CACHE_SIZE = 64
+_audio_cache: OrderedDict[UUID, bytes] = OrderedDict()
 
 
 def elapsed_seconds(interview: Interview) -> int:
@@ -206,10 +211,16 @@ async def synthesize_turn_audio(session: AsyncSession, interview: Interview, tur
         raise HTTPException(status_code=404, detail="Not found")
     if voice_for(interview) != "elevenlabs":
         raise HTTPException(status_code=409, detail="This interview uses the browser's voice.")
+    if turn_id in _audio_cache:
+        _audio_cache.move_to_end(turn_id)
+        return _audio_cache[turn_id]
     if interview.voice_characters_used + len(turn.text) > get_settings().max_voice_characters_per_interview:
         raise HTTPException(status_code=429, detail="The voice budget for this interview is used up.")
 
     audio = await speech.synthesize(turn.text, interview.settings["voice_id"])
     interview.voice_characters_used += len(turn.text)
     await session.commit()
+    _audio_cache[turn_id] = audio
+    if len(_audio_cache) > AUDIO_CACHE_SIZE:
+        _audio_cache.popitem(last=False)
     return audio

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { GuestOnly, RequireAuth } from './auth/guards'
+import { jumpToTop, scrollToSection, useSmoothScroll } from './components/smoothScroll'
 import Landing from './landing/Landing'
 import NotFound from './NotFound'
 
@@ -24,11 +25,13 @@ const Terms = lazy(() => import('./legal/Terms'))
 const Privacy = lazy(() => import('./legal/Privacy'))
 const Cookies = lazy(() => import('./legal/Cookies'))
 
-/** New pages open at the top, except links to a section like /#how. */
-function ScrollToTop() {
+/** Smooth scrolling everywhere. New pages open at the top, except links to a section like /#how. */
+function ScrollManager() {
   const { pathname, hash } = useLocation()
+  useSmoothScroll()
   useEffect(() => {
-    if (!hash) window.scrollTo(0, 0)
+    if (hash) scrollToSection(hash)
+    else jumpToTop()
   }, [pathname, hash])
   return null
 }
@@ -36,7 +39,7 @@ function ScrollToTop() {
 export default function App() {
   return (
     <Suspense fallback={null}>
-      <ScrollToTop />
+      <ScrollManager />
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/terms" element={<Terms />} />

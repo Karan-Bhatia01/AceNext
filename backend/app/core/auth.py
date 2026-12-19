@@ -1,4 +1,5 @@
 import asyncio
+from time import monotonic
 from typing import Annotated
 from uuid import UUID
 
@@ -15,8 +16,34 @@ from app.core.models import Profile
 bearer = HTTPBearer(auto_error=False)
 
 # Supabase signs login tokens with a private key and publishes the public keys here.
-# The client caches them, so the network is only hit on the first request.
-jwks_client = jwt.PyJWKClient(f"{get_settings().supabase_url}/auth/v1/.well-known/jwks.json")
+# The list is kept for an hour; a token signed with a new key triggers a fresh download at once.
+JWKS_CACHE_SECONDS = 3600
+jwks_client = jwt.PyJWKClient(
+    f"{get_settings().supabase_url}/auth/v1/.well-known/jwks.json", lifespan=JWKS_CACHE_SECONDS
+)
+
+
+# Whether each user is suspended, remembered briefly so normal requests skip a database query.
+# Suspending someone clears their entry, so it takes effect at once on this server.
+SUSPENSION_CACHE_SECONDS = 30
+_suspensions: dict[UUID, tuple[bool, float]] = {}
+
+
+async def is_suspended(session, user_id: UUID) -> bool:
+    cached = _suspensions.get(user_id)
+    if cached and monotonic() - cached[1] < SUSPENSION_CACHE_SECONDS:
+        return cached[0]
+    suspended = bool(
+        await session.scalar(
+            text("SELECT suspended FROM acenext.accounts WHERE id=:id"), {"id": user_id}
+        )
+    )
+    _suspensions[user_id] = (suspended, monotonic())
+    return suspended
+
+
+def forget_suspension(user_id: UUID) -> None:
+    _suspensions.pop(user_id, None)
 
 
 def verify_token(token: str) -> dict:
@@ -43,9 +70,7 @@ async def get_current_user(
         raise HTTPException(status_code=401, detail="Invalid or expired session") from exc
 
     user_id = UUID(claims["sub"])
-    if getattr(request.app.state, "admin_ready", True) and await session.scalar(
-        text("SELECT suspended FROM acenext.accounts WHERE id=:id"), {"id": user_id}
-    ):
+    if getattr(request.app.state, "admin_ready", True) and await is_suspended(session, user_id):
         raise HTTPException(403, "Your account is suspended. Contact support.")
     profile = await session.get(Profile, user_id)
     if profile is None:

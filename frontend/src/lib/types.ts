@@ -27,6 +27,10 @@ export type JobRequirements = {
 
 export type Job = { id: string; requirements: JobRequirements; created_at: string }
 
+/** One resume or job with its full text, used for previews. */
+export type ResumeDetail = Resume & { text: string }
+export type JobDetail = Job & { jd_text: string }
+
 type SkillCoverage = { covered: string[]; missing: string[] }
 export type Coverage = { must_have: SkillCoverage; nice_to_have: SkillCoverage }
 

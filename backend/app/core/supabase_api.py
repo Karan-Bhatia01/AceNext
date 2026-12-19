@@ -35,6 +35,12 @@ async def upload_file(bucket: str, path: str, data: bytes, content_type: str) ->
     response.raise_for_status()
 
 
+async def download_file(bucket: str, path: str) -> bytes:
+    response = await _client().get(f"/storage/v1/object/{bucket}/{path}")
+    response.raise_for_status()
+    return response.content
+
+
 async def delete_files(bucket: str, paths: list[str]) -> None:
     if not paths:
         return

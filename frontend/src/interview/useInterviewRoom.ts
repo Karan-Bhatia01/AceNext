@@ -46,6 +46,8 @@ export function useInterviewRoom(interviewId: string) {
   const transcriptRef = useRef("");
   const typedTextRef = useRef("");
   const typingRef = useRef(false);
+  const beginning = useRef(false);
+  const [starting, setStarting] = useState(false);
   const [questionSecondsLeft, setQuestionSecondsLeft] = useState(QUESTION_DURATION);
 
   const setPhase = useCallback((next: Phase) => {
@@ -190,7 +192,10 @@ export function useInterviewRoom(interviewId: string) {
 
   async function begin() {
     let current = sessionRef.current;
-    if (!current) return;
+    // A second click while starting would open a second mic and voice.
+    if (!current || beginning.current) return;
+    beginning.current = true;
+    setStarting(true);
     setError("");
     try {
       // The camera is optional. No working mic: carry on with typed answers rather than getting stuck.
@@ -212,6 +217,8 @@ export function useInterviewRoom(interviewId: string) {
         .find((t) => t.speaker === "interviewer");
       if (last) await sayTurn(last, false, current.question_seconds_left);
     } catch (err) {
+      beginning.current = false; // let "Try again" start it afresh
+      setStarting(false);
       setError(errorMessage(err));
       setPhase("error");
     }
@@ -242,6 +249,7 @@ export function useInterviewRoom(interviewId: string) {
     micLevel: mic.level,
     cameraStream: camera.stream,
     begin,
+    starting,
     submit,
     end,
     skipVoice: () => speech.current?.stop(),

@@ -1,108 +1,110 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { Check, MessageSquareQuote } from 'lucide-react'
 import { useState } from 'react'
 import { EASE } from '../components/motion'
 import { Reveal } from '../components/Reveal'
-import { sectionText, sectionTitle } from './styles'
+import { Segmented } from '../components/Segmented'
+import { SectionIntro } from './SectionIntro'
+import { card } from './styles'
 
-const TRACKS = [
-  {
-    name: 'Technical',
-    summary: 'Your projects, in depth.',
-    practise: ['The projects on your resume, explained properly', 'Fundamentals the job description lists', 'Debugging and design trade-offs'],
+type TrackName = 'Technical' | 'Behavioural' | 'Mixed'
+
+const TRACKS: Record<TrackName, { summary: string; practise: string[]; question: string; strongAnswer: string[] }> = {
+  Technical: {
+    summary: 'Your own projects, explored in depth.',
+    practise: ['The projects on your resume, explained properly', 'Fundamentals the job description asks for', 'Debugging and design trade-offs'],
     question: 'How would you make that payment API safe to retry?',
-    strongAnswer: 'idempotency keys, where they are stored, and what the client sees on a retry.',
+    strongAnswer: ['Idempotency keys', 'Where they are stored', 'What the client sees on a retry'],
   },
-  {
-    name: 'Behavioural',
-    summary: 'Stories that land.',
-    practise: ['Conflict, ownership and failure', 'Structuring an answer so it lands', 'Talking about results with numbers'],
+  Behavioural: {
+    summary: 'Stories that land with a clear outcome.',
+    practise: ['Conflict, ownership and failure', 'Structuring an answer from start to result', 'Talking about impact with numbers'],
     question: 'Tell me about a time you disagreed with a teammate.',
-    strongAnswer: 'the disagreement in one line, how you compared options, what was decided, and the outcome.',
+    strongAnswer: ['The disagreement in one line', 'How you compared options', 'What was decided and the result'],
   },
-  {
-    name: 'Mixed',
-    summary: 'The full interview.',
-    practise: ['Switching between technical and personal questions', 'Follow-ups that test how deep you go', 'Pacing yourself across a whole interview'],
+  Mixed: {
+    summary: 'The full interview, end to end.',
+    practise: ['Switching between technical and personal questions', 'Follow-ups that test how deep you go', 'Pacing yourself across a whole session'],
     question: "Walk me through a decision you'd make differently today.",
-    strongAnswer: 'the context, what you chose and why, what you learned, and what you would do now.',
+    strongAnswer: ['The context', 'What you chose and why', 'What you would do now'],
   },
-]
+}
+
+const NAMES = Object.keys(TRACKS) as TrackName[]
+
+function TrackDetails({ name }: { name: TrackName }) {
+  const track = TRACKS[name]
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.35, ease: EASE }}
+      className="grid gap-6 md:grid-cols-2"
+    >
+      <div className="p-2 sm:p-4">
+        <p className="font-display text-[28px] leading-tight font-bold tracking-[-0.02em]">{name}</p>
+        <p className="mt-2 text-[16px] text-muted">{track.summary}</p>
+        <p className="mt-8 text-[13px] font-medium text-muted">You'll practise</p>
+        <ul className="mt-4 flex flex-col gap-4">
+          {track.practise.map((item, i) => (
+            <motion.li
+              key={item}
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.35, delay: 0.08 + i * 0.06, ease: EASE }}
+              className="flex items-start gap-3 text-[16px] leading-snug"
+            >
+              <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-soft text-accent">
+                <Check size={12} strokeWidth={3} />
+              </span>
+              {item}
+            </motion.li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="flex flex-col rounded-[22px] bg-panel p-6 sm:p-8">
+        <p className="flex items-center gap-2 text-[13px] font-medium text-muted">
+          <MessageSquareQuote size={15} />
+          A question you might get
+        </p>
+        <p className="mt-4 font-display text-[24px] leading-snug font-bold tracking-[-0.02em]">"{track.question}"</p>
+        <p className="mt-auto pt-8 text-[13px] font-medium text-muted">A strong answer covers</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {track.strongAnswer.map((point) => (
+            <span key={point} className="rounded-full border border-line bg-raised px-3.5 py-1.5 text-[14px]">
+              {point}
+            </span>
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  )
+}
 
 export function Curriculum() {
-  const [active, setActive] = useState(0)
-  const track = TRACKS[active]
+  const [active, setActive] = useState<TrackName>('Technical')
 
   return (
     <section id="curriculum" className="scroll-mt-16 border-t border-line">
       <div className="mx-auto max-w-6xl px-6 py-32">
-        <Reveal>
-          <h2 className={`${sectionTitle} max-w-[13ch]`}>A curriculum built around you.</h2>
-          <p className={`${sectionText} max-w-[32em]`}>
-            Every session is planned from your resume and the role you want. Pick what to practise.
-          </p>
+        <SectionIntro
+          centered
+          label="Curriculum"
+          title="A curriculum built around you."
+          text="Every session is planned from your resume and the role you want. Pick a track and practise it out loud."
+        />
+
+        <Reveal delay={0.2} className="mt-14 flex justify-center">
+          <Segmented label="Interview track" options={NAMES.map((name) => ({ value: name, label: name }))} value={active} onChange={setActive} />
         </Reveal>
 
-        <Reveal delay={0.1} className="mt-16 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
-          <div role="tablist" aria-label="Interview tracks" className="flex flex-col border-t border-line">
-            {TRACKS.map((t, i) => (
-              <button
-                key={t.name}
-                type="button"
-                role="tab"
-                id={`track-${i}`}
-                aria-selected={i === active}
-                aria-controls="track-panel"
-                onClick={() => setActive(i)}
-                onMouseEnter={() => setActive(i)}
-                className="group relative flex items-baseline justify-between gap-4 border-b border-line py-6 text-left"
-              >
-                {i === active && (
-                  <motion.span layoutId="track-marker" className="absolute top-0 left-0 h-px w-full bg-fg" transition={{ type: 'spring', stiffness: 400, damping: 36 }} />
-                )}
-                <span className={`font-display text-[clamp(32px,3.6vw,48px)] leading-none font-bold tracking-[-0.03em] transition-colors duration-300 ${i === active ? 'text-fg' : 'text-muted group-hover:text-fg'}`}>
-                  {t.name}
-                </span>
-                <span className={`text-sm transition-opacity duration-300 ${i === active ? 'opacity-100' : 'opacity-0'}`}>{t.summary}</span>
-              </button>
-            ))}
-          </div>
-
-          <div id="track-panel" role="tabpanel" aria-labelledby={`track-${active}`} className="relative min-h-[380px] rounded-[30px] bg-panel p-8 sm:p-10">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={track.name}
-                initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }}
-                transition={{ duration: 0.4, ease: EASE }}
-              >
-                <p className="text-sm text-muted">You'll practise</p>
-                <ul className="mt-4 flex flex-col gap-3">
-                  {track.practise.map((item, i) => (
-                    <motion.li
-                      key={item}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.4, delay: 0.1 + i * 0.07, ease: EASE }}
-                      className="flex items-start gap-3 text-[17px] leading-snug"
-                    >
-                      <span className="mt-2.5 h-px w-4 shrink-0 bg-accent" />
-                      {item}
-                    </motion.li>
-                  ))}
-                </ul>
-
-                <div className="mt-10 border-t border-line pt-8">
-                  <p className="text-sm text-muted">A question you might get</p>
-                  <p className="mt-3 font-display text-[26px] leading-tight font-bold tracking-[-0.02em]">"{track.question}"</p>
-                  <p className="mt-5 text-[15px] leading-relaxed text-muted">
-                    <span className="font-medium text-fg">A strong answer covers </span>
-                    {track.strongAnswer}
-                  </p>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
+        <Reveal delay={0.3} className={`${card} mt-8 p-4 sm:p-6`}>
+          <AnimatePresence mode="wait">
+            <TrackDetails key={active} name={active} />
+          </AnimatePresence>
         </Reveal>
       </div>
     </section>

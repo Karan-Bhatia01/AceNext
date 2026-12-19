@@ -5,7 +5,7 @@ from fastapi import APIRouter
 from app.core.auth import CurrentUser
 from app.core.db import SessionDep, get_owned
 from app.core.models import JobTarget
-from app.jobs.schemas import CoverageOut, JobIn, JobOut, JobRequirements
+from app.jobs.schemas import CoverageOut, JobDetail, JobIn, JobOut, JobRequirements
 from app.jobs.service import (
     compute_coverage,
     create_job_target,
@@ -27,7 +27,7 @@ async def list_jobs(user: CurrentUser, session: SessionDep):
     return await list_user_jobs(session, user.id)
 
 
-@router.get("/{job_id}", response_model=JobOut)
+@router.get("/{job_id}", response_model=JobDetail)
 async def get_job(job_id: UUID, user: CurrentUser, session: SessionDep):
     return await get_owned(session, JobTarget, job_id, user.id)
 

@@ -16,7 +16,7 @@ function readSavedChoice(): ThemeChoice {
 
 let current: ThemeChoice = readSavedChoice()
 
-export function isDark(choice: ThemeChoice): boolean {
+function isDark(choice: ThemeChoice): boolean {
   if (choice === 'system') return window.matchMedia('(prefers-color-scheme: dark)').matches
   return choice === 'dark'
 }

@@ -19,7 +19,7 @@ function clean(text: string): string {
   return text.toLowerCase().replace(/[^a-z' ]/g, '')
 }
 
-export function countFillers(words: string[]): number {
+function countFillers(words: string[]): number {
   const tokens = words.map(clean)
   const singles = tokens.filter((token) => FILLER_WORDS.has(token)).length
   const joined = ` ${tokens.join(' ')} `

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Headphones, Keyboard, Mic } from 'lucide-react'
+import { Headphones, Keyboard, Loader2, Mic } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { FormMessage } from '../components/FormMessage'
@@ -113,8 +113,9 @@ export default function InterviewRoom() {
             <li className="flex gap-3"><Keyboard size={18} className="mt-0.5 shrink-0 text-fg" />Type each answer and press Send.</li>
           )}
         </ul>
-        <button type="button" onClick={room.begin} className={`${primaryButton} mt-10 px-8 py-4 text-base`}>
-          {status === 'live' ? 'Resume interview' : 'Start interview'}
+        <button type="button" onClick={room.begin} disabled={room.starting} className={`${primaryButton} mt-10 px-8 py-4 text-base`}>
+          {room.starting && <Loader2 size={18} className="animate-spin" />}
+          {room.starting ? 'Starting…' : status === 'live' ? 'Resume interview' : 'Start interview'}
         </button>
       </Centered>
     )

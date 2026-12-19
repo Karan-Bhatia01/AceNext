@@ -6,10 +6,10 @@ import { EASE } from '../components/motion'
 import { Reveal } from '../components/Reveal'
 import { primaryButton, secondaryButton } from '../components/styles'
 import { api, ApiError, errorMessage } from '../lib/api'
-import type { Report, Scores } from '../lib/types'
+import type { Report } from '../lib/types'
 import { Reading } from '../setup/parts'
-import { averageScores, SCORE_LABELS } from './format'
-import { DeliveryPanel, QuestionSection, ScoreDots } from './parts'
+import { averageScores } from './format'
+import { DeliveryPanel, QuestionSection, ScoreBars, ScoreRing } from './parts'
 
 /** The saved report, or write it now if this is the first visit (takes a few seconds). */
 async function fetchOrWriteReport(interviewId: string, onWriting: () => void): Promise<Report> {
@@ -66,6 +66,7 @@ export default function ReportPage() {
   }
 
   const averages = averageScores(report)
+  const answered = report.questions.filter((q) => q.status === 'answered').length
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 sm:px-10 sm:py-14">
@@ -75,33 +76,29 @@ export default function ReportPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: EASE }}
-        className="grid-paper rounded-[30px] border border-line p-8 sm:p-10"
+        className="overflow-hidden rounded-[30px] border border-line bg-raised"
       >
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="text-sm text-muted">Average across your answers</p>
-            <p className="mt-1 font-display text-[72px] leading-none font-extrabold tracking-[-0.05em]">
-              {report.overall ?? '–'}<span className="text-[28px] text-muted"> / 5</span>
+        <div className="grid-paper flex flex-col gap-8 p-8 sm:flex-row sm:items-center sm:p-10">
+          <ScoreRing score={report.overall} />
+          <div className="flex-1">
+            <p className="text-[13px] font-medium text-muted">
+              Average across {answered} of {report.questions.length} questions answered
             </p>
+            {averages ? <div className="mt-5"><ScoreBars scores={averages} /></div> : <p className="mt-3 text-[15px] text-muted">No answers were scored.</p>}
           </div>
-          {averages && (
-            <div className="flex gap-8">
-              {(Object.keys(SCORE_LABELS) as (keyof Scores)[]).map((key) => <ScoreDots key={key} score={averages[key]} label={SCORE_LABELS[key]} />)}
-            </div>
-          )}
         </div>
-        <p className="mt-8 text-[17px] leading-relaxed">{report.summary}</p>
+        <p className="border-t border-line p-8 text-[17px] leading-relaxed sm:px-10">{report.summary}</p>
       </motion.section>
 
       {report.top_fixes.length > 0 && (
-        <section className="mt-14">
+        <section className="mt-16">
           <SectionTitle>Work on these first</SectionTitle>
-          <ol className="flex flex-col">
+          <ol className="grid gap-3">
             {report.top_fixes.map((fix, i) => (
               <Reveal key={fix} delay={i * 0.08}>
-                <li className="flex items-baseline gap-5 border-t border-line py-5">
-                  <span className="font-display text-[32px] leading-none font-extrabold text-accent">{i + 1}</span>
-                  <span className="text-[17px] leading-relaxed">{fix}</span>
+                <li className="flex gap-5 rounded-[22px] border border-line bg-raised p-5 sm:p-6">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-soft font-display text-[17px] font-extrabold text-accent">{i + 1}</span>
+                  <span className="pt-1 text-[16px] leading-relaxed">{fix}</span>
                 </li>
               </Reveal>
             ))}
@@ -109,29 +106,37 @@ export default function ReportPage() {
         </section>
       )}
 
-      <section className="mt-14">
+      <section className="mt-16">
         <SectionTitle>Answer by answer</SectionTitle>
-        <div className="flex flex-col gap-5">
-          {report.questions.map((question, i) => <QuestionSection key={question.question} number={i + 1} report={question} />)}
+        <div className="flex flex-col gap-3">
+          {report.questions.map((question, i) => (
+            <QuestionSection key={question.question} number={i + 1} report={question} startOpen={i === 0} />
+          ))}
         </div>
       </section>
 
-      <section className="mt-14">
+      <section className="mt-16">
         <SectionTitle>How you came across</SectionTitle>
         <Reveal><DeliveryPanel delivery={report.delivery} typed={report.typed} /></Reveal>
       </section>
 
-      {report.practice_plan.length > 0 && (
-        <section className="mt-14 rounded-[26px] bg-panel p-8 sm:p-10">
-          <SectionTitle>Before your next interview</SectionTitle>
-          <ul className="flex flex-col gap-3">
-            {report.practice_plan.map((item) => (
-              <li key={item} className="flex gap-3 text-[16px] leading-relaxed"><span className="mt-3 h-px w-4 shrink-0 bg-accent" />{item}</li>
+      <section className="mt-16 rounded-[30px] bg-panel p-8 ring-1 ring-line sm:p-10">
+        <SectionTitle>Before your next interview</SectionTitle>
+        {report.practice_plan.length > 0 && (
+          <ol className="mb-8 flex flex-col gap-4">
+            {report.practice_plan.map((item, i) => (
+              <li key={item} className="flex gap-4 text-[16px] leading-relaxed">
+                <span className="w-5 shrink-0 font-display font-extrabold text-muted tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                {item}
+              </li>
             ))}
-          </ul>
-          <Link to="/app/interviews/new" className={`${primaryButton} mt-8`}>Practise again</Link>
-        </section>
-      )}
+          </ol>
+        )}
+        <div className="flex flex-wrap gap-3">
+          <Link to="/app/interviews/new" className={primaryButton}>Practise again</Link>
+          <Link to="/app" className={secondaryButton}>Back to dashboard</Link>
+        </div>
+      </section>
     </div>
   )
 }

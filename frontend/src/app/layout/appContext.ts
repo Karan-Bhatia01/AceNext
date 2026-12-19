@@ -28,7 +28,3 @@ export type AppContext = { profile: Profile; setProfile: (profile: Profile) => v
 export function useAppContext() {
   return useOutletContext<AppContext>()
 }
-
-export function firstName(profile: Profile): string {
-  return profile.full_name?.split(' ')[0] || profile.email.split('@')[0]
-}

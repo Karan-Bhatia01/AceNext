@@ -35,3 +35,9 @@ class ResumeOut(BaseModel):
     profile: ResumeProfile
     confirmed: bool
     created_at: datetime
+
+
+class ResumeDetail(ResumeOut):
+    """One resume with the text read from the file, for previewing it."""
+
+    text: str

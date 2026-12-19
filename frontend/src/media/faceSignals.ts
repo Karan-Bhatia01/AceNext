@@ -8,13 +8,13 @@ const SAMPLE_EVERY_MS = 200
 const FACING_LIMIT_DEGREES = 20 // head turned further than this counts as looking away
 const MIN_SAMPLES = 5
 
-export type FaceSummary = { samples: number; face_present_ratio: number; facing_ratio: number }
+type FaceSummary = { samples: number; face_present_ratio: number; facing_ratio: number }
 
 /**
  * Head direction from MediaPipe's 4x4 face transform (column-major). Returns degrees:
  * yaw is turning left/right, pitch is tilting up/down.
  */
-export function headAngles(matrix: ArrayLike<number>): { yaw: number; pitch: number } {
+function headAngles(matrix: ArrayLike<number>): { yaw: number; pitch: number } {
   const toDegrees = (radians: number) => (radians * 180) / Math.PI
   const r20 = matrix[2]
   const r21 = matrix[6]
@@ -25,7 +25,7 @@ export function headAngles(matrix: ArrayLike<number>): { yaw: number; pitch: num
   }
 }
 
-export function isFacingScreen({ yaw, pitch }: { yaw: number; pitch: number }): boolean {
+function isFacingScreen({ yaw, pitch }: { yaw: number; pitch: number }): boolean {
   return Math.abs(yaw) < FACING_LIMIT_DEGREES && Math.abs(pitch) < FACING_LIMIT_DEGREES
 }
 

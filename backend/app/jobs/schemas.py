@@ -34,3 +34,9 @@ class SkillCoverage(BaseModel):
 class CoverageOut(BaseModel):
     must_have: SkillCoverage
     nice_to_have: SkillCoverage
+
+
+class JobDetail(JobOut):
+    """One job with the description as the user pasted it, for previewing it."""
+
+    jd_text: str

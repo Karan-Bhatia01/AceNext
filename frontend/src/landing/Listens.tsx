@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { EASE } from '../components/motion'
 import { Reveal } from '../components/Reveal'
+import { TextReveal } from '../components/TextReveal'
 import { sectionText, sectionTitle } from './styles'
 
 /** A phrase whose highlight sweeps in from the left once it scrolls into view. */
@@ -40,13 +41,17 @@ export function Listens() {
   return (
     <section className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-16 px-6 py-32">
-        <Reveal className="min-w-0 flex-[1_1_380px]">
-          <h2 className={sectionTitle}>It listens, then asks why.</h2>
-          <p className={`${sectionText} max-w-[26em]`}>
-            Every follow-up is built from something you actually said. Vague answers get questioned, numbers get checked,
-            and claims get explored.
-          </p>
-        </Reveal>
+        <div className="min-w-0 flex-[1_1_380px]">
+          <h2 className={sectionTitle}>
+            <TextReveal text="It listens, then asks why." />
+          </h2>
+          <Reveal delay={0.25}>
+            <p className={`${sectionText} max-w-[26em]`}>
+              Every follow-up is built from something you actually said. Vague answers get questioned, numbers get
+              checked, and claims get explored.
+            </p>
+          </Reveal>
+        </div>
         <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-4">
           <Message who="You" delay={0}>
             After the caching change, response time dropped to <Phrase delay={0.5}>around 200 ms</Phrase>.
