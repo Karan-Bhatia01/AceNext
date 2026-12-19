@@ -9,7 +9,7 @@ export type Phase = 'loading' | 'lobby' | 'speaking' | 'listening' | 'thinking' 
 
 // After AssemblyAI decides a turn ended (~1.7 s of silence), wait a little longer in case the
 // candidate is only pausing to think. "I'm done" skips the wait.
-const SECOND_THOUGHTS_MS = 600
+const SECOND_THOUGHTS_MS = 6000
 
 /** The question being asked: whatever the interviewer said last refers to it. */
 export function currentQuestion(turns: Turn[]): number {
