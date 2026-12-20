@@ -2,7 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '../lib/theme'
 
-export function ThemeToggle() {
+/** `compact` drops the border and shrinks it a little, for the floating site header. */
+export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const { dark, toggle } = useTheme()
 
   return (
@@ -10,7 +11,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="relative flex size-9 items-center justify-center overflow-hidden rounded-full border border-line text-fg transition-colors hover:bg-panel"
+      className={`relative flex items-center justify-center overflow-hidden rounded-full text-fg transition-colors hover:bg-fg/[0.06] ${compact ? 'size-8' : 'size-9 border border-line hover:bg-panel'}`}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

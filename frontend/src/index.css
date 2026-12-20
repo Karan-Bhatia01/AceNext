@@ -75,6 +75,38 @@ h3 {
   background-size: 64px 64px;
 }
 
+/* Frosted glass for floating bars: see-through, blurred, with a thin light edge on top. */
+.glass {
+  background: rgb(255 255 255 / 0.62);
+  border: 1px solid rgb(0 0 0 / 0.07);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 8px 30px -14px rgb(0 0 0 / 0.18);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+}
+
+.dark .glass {
+  background: rgb(18 18 18 / 0.55);
+  border-color: rgb(255 255 255 / 0.09);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 8px 30px -14px rgb(0 0 0 / 0.7);
+}
+
+/* A deeper shadow once the page has scrolled under the bar. */
+.glass-raised {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 14px 40px -16px rgb(0 0 0 / 0.28);
+}
+
+.dark .glass-raised {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 14px 40px -16px rgb(0 0 0 / 0.9);
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

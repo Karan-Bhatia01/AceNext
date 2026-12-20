@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI, Request
@@ -8,7 +9,7 @@ from sqlalchemy import text
 from app.accounts.router import router as accounts_router
 from app.admin import community, content, mail, operations
 from app.admin.common import require_admin
-from app.admin.monitor import monitor
+from app.admin.monitor import flush, flush_forever, monitor
 from app.core import health, supabase_api
 from app.core.config import get_settings
 from app.core.db import engine
@@ -30,7 +31,10 @@ async def lifespan(_app: FastAPI):
         _app.state.admin_ready = await conn.scalar(
             text("SELECT to_regnamespace('acenext') IS NOT NULL")
         )
+    flusher = asyncio.create_task(flush_forever())
     yield
+    flusher.cancel()
+    await flush()
     await close_speech_client()
     await supabase_api.close_client()
     await engine.dispose()

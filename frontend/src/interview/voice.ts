@@ -1,6 +1,6 @@
 import { apiBlob } from '../lib/api'
 
-export type VoiceKind = 'elevenlabs' | 'browser' | 'none'
+type VoiceKind = 'elevenlabs' | 'browser' | 'none'
 
 /** A line being spoken. `done` settles when it finishes or is stopped. */
 export type Speech = { done: Promise<void>; stop: () => void }

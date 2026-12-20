@@ -1,6 +1,9 @@
+import asyncio
 from pathlib import Path
 from uuid import UUID, uuid4
 
+import httpx
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,6 +15,10 @@ from app.resumes.parser import extract_text
 from app.resumes.schemas import ResumeProfile
 
 BUCKET = "resumes"
+MEDIA_TYPES = {
+    ".pdf": "application/pdf",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+}
 MAX_INPUT_CHARS = 15_000
 
 RESUME_PROMPT = """You extract structured data from a resume.
@@ -29,7 +36,8 @@ async def extract_resume_profile(resume_text: str) -> ResumeProfile:
 async def create_resume(
     session: AsyncSession, user_id: UUID, filename: str, data: bytes, content_type: str
 ) -> Resume:
-    text = extract_text(filename, data)
+    # Reading a PDF is CPU work; a thread keeps the server answering other requests meanwhile.
+    text = await asyncio.to_thread(extract_text, filename, data)
     profile = await extract_resume_profile(text)
 
     resume_id = uuid4()
@@ -53,6 +61,21 @@ async def create_resume(
 async def list_user_resumes(session: AsyncSession, user_id: UUID) -> list[Resume]:
     query = select(Resume).where(Resume.user_id == user_id).order_by(Resume.created_at.desc())
     return list((await session.scalars(query)).all())
+
+
+async def read_resume_file(
+    session: AsyncSession, resume_id: UUID, user_id: UUID
+) -> tuple[bytes, str]:
+    """The stored original file and its media type."""
+    resume = await get_owned(session, Resume, resume_id, user_id)
+    try:
+        data = await supabase_api.download_file(BUCKET, resume.storage_path)
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail="Couldn't load this file right now.") from exc
+    media_type = MEDIA_TYPES.get(
+        Path(resume.storage_path).suffix.lower(), "application/octet-stream"
+    )
+    return data, media_type
 
 
 async def confirm_resume_profile(

@@ -1,134 +1,119 @@
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Check } from 'lucide-react'
-import { useRef, useState } from 'react'
+import type { ComponentType } from 'react'
 import { EASE } from '../components/motion'
-import { sectionTitle } from './styles'
+import { SectionIntro } from './SectionIntro'
+import { card } from './styles'
 
-const STEPS = [
-  { title: 'Add your resume and the job', text: "We pull out your skills, projects and the job's requirements. You check them before a single question is asked." },
-  { title: 'Have the conversation', text: 'Answer out loud in a short, focused session. The interviewer speaks, listens, and follows up on what you say.' },
-  { title: 'Read your report card', text: 'Feedback on every answer, quoting your own words, with the three things to work on first.' },
-]
-
-const SKILLS = ['Python', 'FastAPI', 'PostgreSQL', 'Redis', 'System design']
-const FIXES = ['Finish with the outcome', 'Fewer fillers in openings', 'Put numbers on your impact']
+const SKILLS = ['Python', 'FastAPI', 'PostgreSQL', 'System design']
+const FIXES = ['Finish with the outcome', 'Put numbers on your impact', 'Lead with your point']
+const inView = { once: true, margin: '-80px' } as const
 
 function ResumeVisual() {
   return (
-    <div className="flex h-full items-center gap-6 p-8">
-      <div className="flex h-full max-h-64 w-2/5 flex-col gap-2.5 rounded-xl border border-line bg-bg p-5">
-        {[90, 60, 75, 45, 80, 55, 70].map((width, i) => (
-          <span key={i} className="h-2 rounded-full bg-line" style={{ width: `${width}%` }} />
-        ))}
-      </div>
-      <ul className="flex flex-1 flex-col gap-2.5">
-        {SKILLS.map((skill, i) => (
-          <motion.li
-            key={skill}
-            initial={{ opacity: 0, x: -24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 + i * 0.12, ease: EASE }}
-            className="flex items-center gap-2.5 text-[15px]"
-          >
-            <span className="flex size-5 items-center justify-center rounded-full bg-accent text-on-accent">
-              <Check size={12} strokeWidth={3} />
-            </span>
-            {skill}
-          </motion.li>
-        ))}
-      </ul>
+    <div className="flex flex-wrap gap-2">
+      {SKILLS.map((skill, i) => (
+        <motion.span
+          key={skill}
+          initial={{ opacity: 0, scale: 0.85 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={inView}
+          transition={{ duration: 0.4, delay: 0.3 + i * 0.1, ease: EASE }}
+          className="flex items-center gap-1.5 rounded-full border border-line bg-raised px-3 py-1.5 text-[13px]"
+        >
+          <Check size={12} strokeWidth={3} className="text-accent" />
+          {skill}
+        </motion.span>
+      ))}
     </div>
   )
 }
 
 function TalkVisual() {
   return (
-    <div className="flex h-full flex-col justify-center gap-6 p-8">
-      <p className="font-display text-[22px] leading-snug font-bold">"What would you change if traffic grew ten times?"</p>
-      <div aria-hidden="true" className="flex h-14 items-center gap-1.5">
-        {Array.from({ length: 28 }, (_, i) => (
-          <motion.span
-            key={i}
-            className="block w-1 rounded-full bg-accent"
-            style={{ height: 12 + ((i * 37) % 44) }}
-            animate={{ scaleY: [0.25, 1, 0.25] }}
-            transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.05, ease: 'easeInOut' }}
-          />
-        ))}
-      </div>
-      <p className="text-[15px] text-muted">Listening…</p>
+    <div aria-hidden="true" className="flex h-[58px] items-center gap-1">
+      {Array.from({ length: 26 }, (_, i) => (
+        <motion.span
+          key={i}
+          className="block w-1 rounded-full bg-accent"
+          style={{ height: 10 + ((i * 37) % 40) }}
+          animate={{ scaleY: [0.3, 1, 0.3] }}
+          transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.05, ease: 'easeInOut' }}
+        />
+      ))}
     </div>
   )
 }
 
 function ReportVisual() {
   return (
-    <div className="flex h-full flex-col justify-center gap-5 p-8">
-      <p className="text-sm text-muted">Work on these first</p>
+    <ol className="flex flex-col gap-2">
       {FIXES.map((fix, i) => (
-        <motion.div
+        <motion.li
           key={fix}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.15 + i * 0.15, ease: EASE }}
-          className="flex items-baseline gap-4 border-b border-line pb-4"
+          initial={{ opacity: 0, x: -10 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={inView}
+          transition={{ duration: 0.4, delay: 0.3 + i * 0.1, ease: EASE }}
+          className="flex items-center gap-3 text-[14px]"
         >
-          <span className="font-display text-[28px] leading-none font-extrabold text-accent">{i + 1}</span>
-          <span className="text-[17px]">{fix}</span>
-        </motion.div>
+          <span className="font-display text-[18px] font-extrabold text-accent">{i + 1}</span>
+          {fix}
+        </motion.li>
       ))}
-    </div>
+    </ol>
   )
 }
 
-const VISUALS = [ResumeVisual, TalkVisual, ReportVisual]
+const STEPS: { title: string; text: string; Visual: ComponentType }[] = [
+  {
+    title: 'Add your resume and the job',
+    text: "We pull out your skills, projects and the job's requirements. You check them before any question is asked.",
+    Visual: ResumeVisual,
+  },
+  {
+    title: 'Have the conversation',
+    text: 'Answer out loud in a short, focused session. The interviewer speaks, listens and follows up on what you say.',
+    Visual: TalkVisual,
+  },
+  {
+    title: 'Read your report card',
+    text: 'Feedback on every answer, quoting your own words, with the three things to work on first.',
+    Visual: ReportVisual,
+  },
+]
 
-/** On wide screens the section pins while you scroll through it, one step at a time. */
 export function HowItWorks() {
-  const section = useRef<HTMLElement>(null)
-  const [step, setStep] = useState(0)
-  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
-
-  useMotionValueEvent(scrollYProgress, 'change', (progress) => {
-    setStep(Math.min(STEPS.length - 1, Math.floor(progress * STEPS.length)))
-  })
-
-  const Visual = VISUALS[step]
-
   return (
-    <section id="how" ref={section} className="scroll-mt-16 border-t border-line md:h-[260vh]">
-      <div className="md:sticky md:top-0 md:flex md:h-screen md:items-center">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-6 py-24 md:grid-cols-2">
-          <div>
-            <h2 className={`${sectionTitle} max-w-[12ch]`}>How a session works.</h2>
-            <ol className="relative mt-12 flex flex-col gap-8 pl-8">
-              <span aria-hidden="true" className="absolute top-1 bottom-1 left-0 w-px bg-line" />
-              <motion.span aria-hidden="true" style={{ scaleY: scrollYProgress }} className="absolute top-1 bottom-1 left-0 hidden w-px origin-top bg-fg md:block" />
-              {STEPS.map((s, i) => (
-                <li key={s.title} className={`transition-opacity duration-500 ${i === step ? 'opacity-100' : 'md:opacity-35'}`}>
-                  <p className="text-sm text-muted">Step {i + 1}</p>
-                  <h3 className="mt-1 text-[24px] font-bold tracking-[-0.02em]">{s.title}</h3>
-                  <p className="mt-2 max-w-[30em] text-[16px] leading-relaxed text-muted">{s.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+    <section id="how" className="scroll-mt-16 border-t border-line bg-panel">
+      <div className="mx-auto max-w-6xl px-6 py-32">
+        <SectionIntro
+          label="How it works"
+          title="How a session works."
+          text="Three steps from your resume to a report card you can act on."
+        />
 
-          <div className="aspect-[5/4] overflow-hidden rounded-[30px] border border-line bg-panel">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={step}
-                className="h-full"
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 1.02 }}
-                transition={{ duration: 0.45, ease: EASE }}
-              >
+        <ol className="mt-16 grid gap-5 md:grid-cols-3">
+          {STEPS.map(({ title, text, Visual }, i) => (
+            <motion.li
+              key={title}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={inView}
+              transition={{ duration: 0.7, delay: i * 0.12, ease: EASE }}
+              className={`${card} flex flex-col p-7`}
+            >
+              <span className="flex size-10 items-center justify-center rounded-full bg-fg font-display text-[15px] font-bold text-bg">
+                {i + 1}
+              </span>
+              <h3 className="mt-6 text-[22px] leading-tight font-bold tracking-[-0.02em]">{title}</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted">{text}</p>
+              <div className="mt-auto flex min-h-[120px] items-end border-t border-line pt-6">
                 <Visual />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-        </div>
+              </div>
+            </motion.li>
+          ))}
+        </ol>
       </div>
     </section>
   )

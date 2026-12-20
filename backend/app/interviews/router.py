@@ -66,6 +66,8 @@ async def get_session(interview_id: UUID, user: CurrentUser, session: SessionDep
 @router.post("/{interview_id}/start", response_model=SessionOut)
 async def start(interview_id: UUID, user: CurrentUser, session: SessionDep):
     interview = await get_owned(session, Interview, interview_id, user.id)
+    # Lock the row so a second start waits, then sees the interview is already live.
+    await session.refresh(interview, with_for_update=True)
     await start_interview(session, interview, user)
     return await build_session_view(session, interview)
 

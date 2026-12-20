@@ -1,4 +1,5 @@
 import json
+import logging
 
 import groq
 from pydantic import BaseModel, ValidationError
@@ -7,6 +8,7 @@ from app.admin.monitor import record
 from app.core.config import get_settings
 
 client = groq.AsyncGroq(api_key=get_settings().groq_api_key)
+log = logging.getLogger(__name__)
 
 
 class LLMError(Exception):
@@ -31,6 +33,7 @@ async def ask_for_json[T: BaseModel](system: str, user: str, schema: type[T], mo
                 temperature=0,
             )
         except groq.APIError as exc:
+            log.warning("Groq call failed: %s", exc)  # e.g. 429 rate limit, 401 bad key
             raise LLMError("The AI service is unavailable right now.") from exc
 
         if response.usage:
@@ -44,4 +47,5 @@ async def ask_for_json[T: BaseModel](system: str, user: str, schema: type[T], mo
                 {"role": "user", "content": f"That JSON didn't match the schema: {exc}. Try again."}
             )
 
+    log.warning("Groq reply didn't match %s twice", schema.__name__)
     raise LLMError("The AI reply didn't match the expected format.")
